@@ -1,0 +1,100 @@
+[
+  {
+    "worker_name": "fireflies-ingest-worker",
+    "worker_url": "https://fireflies-ingest-worker.megan-d14.workers.dev",
+    "initial_count": 792,
+    "final_count": 792,
+    "meetings_added": 0,
+    "new_meetings": [],
+    "worker_response": {
+      "status": "failed",
+      "error": "No working endpoints"
+    },
+    "success": false
+  },
+  {
+    "worker_name": "rag-fireflies-ingest-worker",
+    "worker_url": "https://rag-fireflies-ingest-worker.megan-d14.workers.dev",
+    "initial_count": 792,
+    "final_count": 792,
+    "meetings_added": 0,
+    "new_meetings": [],
+    "worker_response": {
+      "status": "failed",
+      "error": "No working endpoints"
+    },
+    "success": false
+  },
+  {
+    "worker_name": "worker-alleato-fireflies-supabase-rag",
+    "worker_url": "https://worker-alleato-fireflies-supabase-rag.megan-d14.workers.dev",
+    "initial_count": 792,
+    "final_count": 792,
+    "meetings_added": 0,
+    "new_meetings": [],
+    "worker_response": {
+      "status": "failed",
+      "error": "No working endpoints"
+    },
+    "success": false
+  },
+  {
+    "worker_name": "worker-alleato-fireflies-rag",
+    "worker_url": "https://worker-alleato-fireflies-rag.megan-d14.workers.dev",
+    "initial_count": 792,
+    "final_count": 792,
+    "meetings_added": 0,
+    "new_meetings": [],
+    "worker_response": {
+      "status": "failed",
+      "error": "No working endpoints"
+    },
+    "success": false
+  },
+  {
+    "worker_name": "fireflies-rag-ingest-v2-production",
+    "worker_url": "https://fireflies-rag-ingest-v2-production.megan-d14.workers.dev",
+    "initial_count": 792,
+    "final_count": 792,
+    "meetings_added": 0,
+    "new_meetings": [],
+    "worker_response": {
+      "status": "failed",
+      "error": "No working endpoints"
+    },
+    "success": false
+  },
+  {
+    "worker_name": "fireflies-rag-worker",
+    "worker_url": "https://fireflies-rag-worker.megan-d14.workers.dev",
+    "initial_count": 792,
+    "final_count": 792,
+    "meetings_added": 0,
+    "new_meetings": [],
+    "worker_response": {
+      "status": 200,
+      "data": {
+        "success": true,
+        "message": "Sync completed successfully",
+        "results": {
+          "timestamp": "2025-09-11T18:03:10.899Z",
+          "transcripts": {
+            "total": 0,
+            "successful": 0,
+            "failed": 0,
+            "errors": []
+          },
+          "vectorization": {
+            "total": 0,
+            "successful": 0,
+            "failed": 0,
+            "message": "No pending vectorization tasks"
+          },
+          "errors": []
+        }
+      },
+      "endpoint": "/sync"
+    },
+    "success": false
+  }
+]

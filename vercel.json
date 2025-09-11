@@ -1,0 +1,27 @@
+{
+  "functions": {
+    "app/api/cron/fireflies-sync/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/vectorization/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/insights-generation/route.ts": {
+      "maxDuration": 300
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/fireflies-sync",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/vectorization",
+      "schedule": "15 * * * *"
+    },
+    {
+      "path": "/api/cron/insights-generation",
+      "schedule": "30 * * * *"
+    }
+  ]
+}

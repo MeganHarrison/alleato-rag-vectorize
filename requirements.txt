@@ -13,3 +13,6 @@ numpy
 aiohttp
 requests
 python-multipart
+langchain
+langchain-text-splitters
+httpx

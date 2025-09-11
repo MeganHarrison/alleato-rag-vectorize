@@ -1,0 +1,556 @@
+{
+  "https://fireflies-ingest-worker.megan-d14.workers.dev": {
+    "url": "https://fireflies-ingest-worker.megan-d14.workers.dev",
+    "basic_health": {},
+    "endpoints": {
+      "/": {
+        "status": 404,
+        "content_type": "text/plain; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/health": {
+        "status": 404,
+        "content_type": "text/plain; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/sync": {
+        "status": 404,
+        "content_type": "text/plain; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/fireflies": {
+        "status": 404,
+        "content_type": "text/plain; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/api": {
+        "status": 404,
+        "content_type": "text/plain; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/docs": {
+        "status": 404,
+        "content_type": "text/plain; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/trigger": {
+        "status": 404,
+        "content_type": "text/plain; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/ingest": {
+        "status": 404,
+        "content_type": "text/plain; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/process": {
+        "status": 404,
+        "content_type": "text/plain; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      }
+    },
+    "capabilities": [],
+    "sync_test": {},
+    "recommendation": "POOR - Limited or no relevant functionality"
+  },
+  "https://rag-fireflies-ingest-worker.megan-d14.workers.dev": {
+    "url": "https://rag-fireflies-ingest-worker.megan-d14.workers.dev",
+    "basic_health": {},
+    "endpoints": {
+      "/": {
+        "status": 200,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 23,
+        "data": "Fireflies Ingest Worker"
+      },
+      "/health": {
+        "status": 200,
+        "content_type": "application/json",
+        "response_size": 92,
+        "data": {
+          "status": "healthy",
+          "worker": "fireflies-ingest",
+          "timestamp": "2025-09-11T18:00:57.845Z"
+        }
+      },
+      "/sync": {
+        "status": 200,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 23,
+        "data": "Fireflies Ingest Worker"
+      },
+      "/fireflies": {
+        "status": 200,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 23,
+        "data": "Fireflies Ingest Worker"
+      },
+      "/api": {
+        "status": 200,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 23,
+        "data": "Fireflies Ingest Worker"
+      },
+      "/docs": {
+        "status": 200,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 23,
+        "data": "Fireflies Ingest Worker"
+      },
+      "/trigger": {
+        "status": 200,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 23,
+        "data": "Fireflies Ingest Worker"
+      },
+      "/ingest": {
+        "status": 200,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 23,
+        "data": "Fireflies Ingest Worker"
+      },
+      "/process": {
+        "status": 200,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 23,
+        "data": "Fireflies Ingest Worker"
+      }
+    },
+    "capabilities": [
+      "fireflies_integration",
+      "sync_functionality",
+      "working_sync_endpoint"
+    ],
+    "sync_test": {
+      "GET_/sync": {
+        "status": 200,
+        "data": "Fireflies Ingest Worker",
+        "method": "GET"
+      },
+      "GET_/fireflies": {
+        "status": 200,
+        "data": "Fireflies Ingest Worker",
+        "method": "GET"
+      },
+      "POST_/fireflies_payload_0": {
+        "status": 200,
+        "data": "Fireflies Ingest Worker",
+        "method": "POST",
+        "payload": {}
+      },
+      "GET_/ingest": {
+        "status": 200,
+        "data": "Fireflies Ingest Worker",
+        "method": "GET"
+      },
+      "POST_/ingest_payload_0": {
+        "status": 200,
+        "data": "Fireflies Ingest Worker",
+        "method": "POST",
+        "payload": {}
+      },
+      "GET_/trigger": {
+        "status": 200,
+        "data": "Fireflies Ingest Worker",
+        "method": "GET"
+      },
+      "POST_/trigger_payload_0": {
+        "status": 200,
+        "data": "Fireflies Ingest Worker",
+        "method": "POST",
+        "payload": {}
+      },
+      "GET_/process": {
+        "status": 200,
+        "data": "Fireflies Ingest Worker",
+        "method": "GET"
+      },
+      "POST_/process_payload_0": {
+        "status": 200,
+        "data": "Fireflies Ingest Worker",
+        "method": "POST",
+        "payload": {}
+      }
+    },
+    "recommendation": "MODERATE - Has Fireflies but missing Supabase?"
+  },
+  "https://worker-alleato-fireflies-supabase-rag.megan-d14.workers.dev": {
+    "url": "https://worker-alleato-fireflies-supabase-rag.megan-d14.workers.dev",
+    "basic_health": {},
+    "endpoints": {
+      "/": {
+        "status": 500,
+        "content_type": "text/html; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/health": {
+        "status": 500,
+        "content_type": "text/html; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/sync": {
+        "status": 500,
+        "content_type": "text/html; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/fireflies": {
+        "status": 500,
+        "content_type": "text/html; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/api": {
+        "status": 500,
+        "content_type": "text/html; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/docs": {
+        "status": 500,
+        "content_type": "text/html; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/trigger": {
+        "status": 500,
+        "content_type": "text/html; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/ingest": {
+        "status": 500,
+        "content_type": "text/html; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/process": {
+        "status": 500,
+        "content_type": "text/html; charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      }
+    },
+    "capabilities": [],
+    "sync_test": {},
+    "recommendation": "POOR - Limited or no relevant functionality"
+  },
+  "https://worker-alleato-fireflies-rag.megan-d14.workers.dev": {
+    "url": "https://worker-alleato-fireflies-rag.megan-d14.workers.dev",
+    "basic_health": {},
+    "endpoints": {
+      "/": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/health": {
+        "status": 200,
+        "content_type": "application/json",
+        "response_size": 86,
+        "data": {
+          "status": "healthy",
+          "ts": "2025-09-11T18:01:02.158Z",
+          "service": "fireflies-ingest"
+        }
+      },
+      "/sync": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/fireflies": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/api": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/docs": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/trigger": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/ingest": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/process": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      }
+    },
+    "capabilities": [
+      "fireflies_integration",
+      "sync_functionality"
+    ],
+    "sync_test": {},
+    "recommendation": "MODERATE - Has Fireflies but missing Supabase?"
+  },
+  "https://fireflies-rag-ingest-v2-production.megan-d14.workers.dev": {
+    "url": "https://fireflies-rag-ingest-v2-production.megan-d14.workers.dev",
+    "basic_health": {},
+    "endpoints": {
+      "/": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/health": {
+        "status": 200,
+        "content_type": "application/json",
+        "response_size": 101,
+        "data": {
+          "status": "healthy",
+          "lastRun": "2025-09-11T18:00:48.592Z",
+          "timestamp": "2025-09-11T18:01:12.134Z"
+        }
+      },
+      "/sync": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/fireflies": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/api": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/docs": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/trigger": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/ingest": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      },
+      "/process": {
+        "status": 404,
+        "content_type": "text/plain;charset=UTF-8",
+        "response_size": 0,
+        "data": null
+      }
+    },
+    "capabilities": [],
+    "sync_test": {},
+    "recommendation": "POOR - Limited or no relevant functionality"
+  },
+  "https://fireflies-rag-worker.megan-d14.workers.dev": {
+    "url": "https://fireflies-rag-worker.megan-d14.workers.dev",
+    "basic_health": {},
+    "endpoints": {
+      "/": {
+        "status": 200,
+        "content_type": "text/html",
+        "response_size": 25704,
+        "data": "<!DOCTYPE html>\n  <html lang=\"en\">\n  <head>\n      <meta charset=\"UTF-8\">\n      <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n      <title>\ud83d\udd25 Alleato Fireflies RAG Pipeline</title>\n      <script src=\"https://cdn.tailwindcss.com\"></script>\n      <script src=\"https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js\" defer></script>\n  </head>\n  <body class=\"bg-gray-900 text-white min-h-screen\">\n      <div x-data=\"dashboard()\" class=\"container mx-auto px-6 py-8\">\n          <div class="
+      },
+      "/health": {
+        "status": 404,
+        "content_type": "text/plain",
+        "response_size": 0,
+        "data": null
+      },
+      "/sync": {
+        "status": 200,
+        "content_type": "application/json",
+        "response_size": 306,
+        "data": {
+          "success": true,
+          "message": "Sync completed successfully",
+          "results": {
+            "timestamp": "2025-09-11T18:01:14.163Z",
+            "transcripts": {
+              "total": 0,
+              "successful": 0,
+              "failed": 0,
+              "errors": []
+            },
+            "vectorization": {
+              "total": 0,
+              "successful": 0,
+              "failed": 0,
+              "message": "No pending vectorization tasks"
+            },
+            "errors": []
+          }
+        }
+      },
+      "/fireflies": {
+        "status": 404,
+        "content_type": "text/plain",
+        "response_size": 0,
+        "data": null
+      },
+      "/api": {
+        "status": 404,
+        "content_type": "text/plain",
+        "response_size": 0,
+        "data": null
+      },
+      "/docs": {
+        "status": 404,
+        "content_type": "text/plain",
+        "response_size": 0,
+        "data": null
+      },
+      "/trigger": {
+        "status": 404,
+        "content_type": "text/plain",
+        "response_size": 0,
+        "data": null
+      },
+      "/ingest": {
+        "status": 404,
+        "content_type": "text/plain",
+        "response_size": 0,
+        "data": null
+      },
+      "/process": {
+        "status": 200,
+        "content_type": "application/json",
+        "response_size": 105,
+        "data": {
+          "success": true,
+          "message": "Vectorization processing started",
+          "result": {
+            "processed": 0,
+            "failed": 0
+          }
+        }
+      }
+    },
+    "capabilities": [
+      "fireflies_integration",
+      "sync_functionality",
+      "meeting_processing",
+      "vectorization",
+      "working_sync_endpoint"
+    ],
+    "sync_test": {
+      "GET_/sync": {
+        "status": 200,
+        "data": {
+          "success": true,
+          "message": "Sync completed successfully",
+          "results": {
+            "timestamp": "2025-09-11T18:01:15.519Z",
+            "transcripts": {
+              "total": 0,
+              "successful": 0,
+              "failed": 0,
+              "errors": []
+            },
+            "vectorization": {
+              "total": 0,
+              "successful": 0,
+              "failed": 0,
+              "message": "No pending vectorization tasks"
+            },
+            "errors": []
+          }
+        },
+        "method": "GET"
+      },
+      "POST_/sync_payload_0": {
+        "status": 200,
+        "data": {
+          "success": true,
+          "message": "Sync completed successfully",
+          "results": {
+            "timestamp": "2025-09-11T18:01:16.474Z",
+            "transcripts": {
+              "total": 0,
+              "successful": 0,
+              "failed": 0,
+              "errors": []
+            },
+            "vectorization": {
+              "total": 0,
+              "successful": 0,
+              "failed": 0,
+              "message": "No pending vectorization tasks"
+            },
+            "errors": []
+          }
+        },
+        "method": "POST",
+        "payload": {}
+      },
+      "GET_/process": {
+        "status": 200,
+        "data": {
+          "success": true,
+          "message": "Vectorization processing started",
+          "result": {
+            "processed": 0,
+            "failed": 0
+          }
+        },
+        "method": "GET"
+      },
+      "POST_/process_payload_0": {
+        "status": 200,
+        "data": {
+          "success": true,
+          "message": "Vectorization processing started",
+          "result": {
+            "processed": 0,
+            "failed": 0
+          }
+        },
+        "method": "POST",
+        "payload": {}
+      }
+    },
+    "recommendation": "MODERATE - Has Fireflies but missing Supabase?"
+  }
+}

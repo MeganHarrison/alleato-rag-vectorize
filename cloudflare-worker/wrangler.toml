@@ -1,0 +1,16 @@
+name = "fireflies-sync-automation"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+
+# Cron trigger for hourly sync
+[triggers]
+crons = ["0 * * * *"]  # Every hour at minute 0
+
+# Environment variables (set these with wrangler secret put)
+[vars]
+VECTORIZATION_API_URL = "https://alleato-rag-vectorize-production.up.railway.app"
+
+# Secrets to set:
+# wrangler secret put FIREFLIES_API_KEY
+# wrangler secret put SUPABASE_URL  
+# wrangler secret put SUPABASE_SERVICE_KEY
