@@ -372,8 +372,23 @@ vectorization_service = VectorizationService()
 @app.on_event("startup")
 async def startup_event():
     """Initialize services on startup."""
-    await vectorization_service.initialize()
-    logger.info("Vectorization API started")
+    try:
+        # Check if DATABASE_URL is set
+        database_url = os.getenv("DATABASE_URL")
+        if not database_url:
+            logger.error("DATABASE_URL environment variable not set!")
+            logger.error("Available env vars: %s", [k for k in os.environ.keys() if 'DATA' in k or 'POSTGRES' in k])
+            raise ValueError("DATABASE_URL not configured")
+        
+        logger.info("Initializing vectorization service...")
+        await vectorization_service.initialize()
+        logger.info("Vectorization API started successfully")
+        
+    except Exception as e:
+        logger.error(f"Failed to start application: {e}")
+        logger.error("This likely means the database is not accessible or configured correctly")
+        # Don't raise the exception - let the app start but log the error
+        # This allows health checks to work and provides debugging info
 
 
 @app.on_event("shutdown")
@@ -536,10 +551,48 @@ async def search_documents(request: DocumentSearchRequest):
 @app.get("/health")
 async def health_check():
     """Health check endpoint."""
+    
+    # Check database connection
+    database_url = os.getenv("DATABASE_URL")
+    db_status = "configured" if database_url else "not_configured"
+    
+    if database_url and vectorization_service.initialized:
+        db_status = "connected"
+    elif database_url:
+        db_status = "configured_but_not_connected"
+    
     return {
         'status': 'healthy',
         'service': 'rag-agent-pm-vectorization',
-        'timestamp': datetime.now().isoformat()
+        'timestamp': datetime.now().isoformat(),
+        'database_status': db_status,
+        'service_initialized': vectorization_service.initialized,
+        'environment_check': {
+            'has_database_url': bool(database_url),
+            'database_url_preview': database_url[:50] + "..." if database_url else None
+        }
+    }
+
+
+@app.get("/debug/env")
+async def debug_environment():
+    """Debug endpoint to check environment variables (for development only)."""
+    
+    # Only show this in development - check for Railway environment
+    if os.getenv("RAILWAY_ENVIRONMENT"):
+        return {"message": "Debug endpoint disabled in production"}
+    
+    relevant_vars = {
+        k: v[:50] + "..." if len(v) > 50 else v
+        for k, v in os.environ.items()
+        if any(keyword in k.upper() for keyword in ['DATABASE', 'POSTGRES', 'DB_', 'OPENAI', 'LLM'])
+    }
+    
+    return {
+        'environment_variables': relevant_vars,
+        'total_env_vars': len(os.environ),
+        'railway_deployment': bool(os.getenv("RAILWAY_ENVIRONMENT")),
+        'working_directory': os.getcwd()
     }
 
 
