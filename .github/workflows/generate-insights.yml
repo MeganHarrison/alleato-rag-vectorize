@@ -4,12 +4,6 @@ on:
     # Run every 2 hours during business hours (9 AM - 7 PM UTC)
     - cron: '0 9,11,13,15,17,19 * * *'
   workflow_dispatch: # Allow manual trigger
-    inputs:
-      force_all:
-        description: 'Process all documents (not just recent)'
-        required: false
-        default: 'false'
-        type: boolean
 
 jobs:
   generate-insights:
@@ -28,18 +22,16 @@ jobs:
       run: |
         pip install asyncpg openai python-dotenv
     
-    - name: Generate insights for recent documents
-      env:
-        DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    - name: Create insights script
       run: |
-        python3 -c "
+        cat > generate_insights.py << 'EOF'
         import asyncio
         import os
         import asyncpg
         from datetime import datetime
         import json
-        
+        import sys
+
         async def generate_insights():
             print('🚀 GITHUB ACTION: Generating Project Insights')
             print('============================================')
@@ -47,11 +39,20 @@ jobs:
             DATABASE_URL = os.getenv('DATABASE_URL')
             OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
             
-            if not DATABASE_URL or not OPENAI_API_KEY:
-                print('❌ Missing required environment variables')
+            print(f'🔑 DATABASE_URL present: {bool(DATABASE_URL)}')
+            print(f'🔑 OPENAI_API_KEY present: {bool(OPENAI_API_KEY)}')
+            
+            if not DATABASE_URL:
+                print('❌ DATABASE_URL environment variable not set')
+                print('Available env vars:', [k for k in os.environ.keys() if 'DATABASE' in k or 'SUPABASE' in k])
+                return
+            if not OPENAI_API_KEY:
+                print('❌ OPENAI_API_KEY environment variable not set') 
+                print('Available env vars:', [k for k in os.environ.keys() if 'OPENAI' in k or 'API' in k])
                 return
             
             try:
+                print('🔌 Connecting to database...')
                 conn = await asyncpg.connect(DATABASE_URL)
                 
                 # Find documents needing insights
@@ -65,21 +66,24 @@ jobs:
                     AND LENGTH(d.content) > 100
                     AND pi.id IS NULL
                     AND ii.id IS NULL
-                    AND d.created_at > NOW() - INTERVAL '24 hours'
+                    AND d.created_at > NOW() - INTERVAL '7 days'
                     ORDER BY d.created_at DESC
                     LIMIT 10
                 '''
                 
+                print('🔍 Querying for documents...')
                 docs = await conn.fetch(query)
                 print(f'📄 Found {len(docs)} documents needing insights')
                 
                 if len(docs) == 0:
                     print('✅ No documents need processing')
+                    await conn.close()
                     return
                 
                 # Get projects and initiatives for matching
-                projects = await conn.fetch('SELECT * FROM projects')
-                initiatives = await conn.fetch('SELECT * FROM initiatives')
+                print('🏗️ Loading projects and initiatives...')
+                projects = await conn.fetch('SELECT id, name, keywords, aliases FROM projects')
+                initiatives = await conn.fetch('SELECT id, name, keywords, aliases FROM initiatives')
                 
                 print(f'🏗️ Loaded {len(projects)} projects, {len(initiatives)} initiatives')
                 
@@ -91,62 +95,110 @@ jobs:
                 
                 for doc in docs:
                     try:
-                        print(f'🔄 Processing: {doc[\"title\"]}')
+                        print(f'🔄 Processing: {doc["title"][:50]}...')
                         
                         # Extract insights with AI
-                        prompt = f'''
-                        Analyze this meeting/document and extract key actionable insights.
-                        
-                        Title: {doc[\"title\"]}
-                        Content: {doc[\"content\"][:3000]}
-                        
-                        Extract insights as JSON array:
-                        [{{\"text\": \"insight text\", \"category\": \"action_item\", \"confidence\": 0.8}}]
-                        
-                        Focus on:
-                        - Action items and assignments
-                        - Important decisions
-                        - Risks and issues
-                        - Project updates
-                        '''
+                        prompt = f'''Analyze this meeting/document and extract key actionable insights.
+
+Title: {doc["title"]}
+Content: {doc["content"][:2000] if doc["content"] else "No content"}
+
+Extract insights as a JSON array. Each insight should be actionable and specific.
+
+Return format:
+[{{"text": "specific insight text", "category": "action_item", "confidence": 0.8}}]
+
+Focus on:
+- Action items and assignments
+- Important decisions
+- Risks and issues
+- Project updates
+- Resource needs
+
+Return only valid JSON, no additional text.'''
                         
                         response = await openai.ChatCompletion.acreate(
-                            model=\"gpt-4\",
-                            messages=[{\"role\": \"user\", \"content\": prompt}],
-                            temperature=0.3
+                            model="gpt-4",
+                            messages=[{"role": "user", "content": prompt}],
+                            temperature=0.3,
+                            max_tokens=800
                         )
                         
-                        insights_text = response.choices[0].message.content
+                        insights_text = response.choices[0].message.content.strip()
+                        
+                        # Clean up the response if needed
+                        if insights_text.startswith('```json'):
+                            insights_text = insights_text.replace('```json', '').replace('```', '')
+                        
                         insights = json.loads(insights_text)
                         
+                        if not isinstance(insights, list):
+                            print(f'⚠️ Invalid insights format for {doc["title"]}')
+                            continue
+                        
                         # Match to projects and initiatives
-                        doc_text_lower = (doc[\"title\"] + \" \" + doc[\"content\"]).lower()
+                        doc_text_lower = (doc["title"] + " " + (doc["content"] or "")).lower()
+                        
+                        insights_processed = 0
                         
                         for insight in insights:
-                            insight_text = insight[\"text\"].lower()
+                            if not isinstance(insight, dict) or 'text' not in insight:
+                                continue
+                                
+                            insight_text_lower = insight["text"].lower()
                             
                             # Simple project matching
                             for project in projects:
-                                if project[\"name\"] and project[\"name\"].lower() in insight_text:
+                                if project["name"] and project["name"].lower() in (insight_text_lower + " " + doc_text_lower):
                                     await conn.execute('''
-                                        INSERT INTO project_insights (project_id, text, category, meeting_id)
-                                        VALUES ($1, $2, $3, $4)
-                                    ''', project[\"id\"], insight[\"text\"], insight[\"category\"], str(doc[\"id\"]))
+                                        INSERT INTO project_insights (project_id, text, category, meeting_id, created_at)
+                                        VALUES ($1, $2, $3, $4, NOW())
+                                    ''', project["id"], insight["text"], insight.get("category", "update"), str(doc["id"]))
                                     total_insights += 1
+                                    insights_processed += 1
+                                    break
+                            
+                            # Simple initiative matching
+                            for initiative in initiatives:
+                                if initiative["name"] and initiative["name"].lower() in (insight_text_lower + " " + doc_text_lower):
+                                    await conn.execute('''
+                                        INSERT INTO initiative_insights (initiative_id, text, category, document_id, confidence, created_at)
+                                        VALUES ($1, $2, $3, $4, $5, NOW())
+                                    ''', initiative["id"], insight["text"], insight.get("category", "update"), doc["id"], insight.get("confidence", 0.7))
+                                    total_insights += 1
+                                    insights_processed += 1
                                     break
                         
-                        print(f'✅ Processed {len(insights)} insights')
+                        print(f'✅ Processed {len(insights)} insights, stored {insights_processed}')
                         
+                    except json.JSONDecodeError as e:
+                        print(f'❌ JSON parse error for {doc["title"]}: {e}')
+                        print(f'Raw response: {insights_text[:200]}...')
+                        continue
                     except Exception as e:
-                        print(f'❌ Error processing {doc[\"title\"]}: {e}')
+                        print(f'❌ Error processing {doc["title"]}: {e}')
                         continue
                 
                 await conn.close()
-                print(f'🎉 COMPLETE: Generated {total_insights} total insights')
+                print(f'🎉 COMPLETE: Generated {total_insights} total insights from {len(docs)} documents')
                 
             except Exception as e:
                 print(f'❌ Fatal error: {e}')
-                raise
+                import traceback
+                traceback.print_exc()
+                sys.exit(1)
+
+        if __name__ == "__main__":
+            asyncio.run(generate_insights())
+        EOF
+
+    - name: Run insights generation
+      env:
+        DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      run: |
+        python3 generate_insights.py
         
-        asyncio.run(generate_insights())
-        "
+    - name: Cleanup
+      run: |
+        rm -f generate_insights.py
