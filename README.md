@@ -1,195 +1,182 @@
-# Alleato RAG Vectorization API
+# 🏗️ Alleato RAG Vectorization System
 
-Enhanced vectorization API for document processing with automatic Supabase triggers and AI insights generation.
+**Your strategic ally - Connecting every project, initiative, and insight**
 
-## Features
+A comprehensive RAG (Retrieval-Augmented Generation) system for construction project management, featuring enhanced cross-project intelligence that connects client projects with internal business operations.
 
-🚀 **Automatic Document Processing**: Documents added to Supabase automatically trigger vectorization and insights generation  
-🧠 **AI-Powered Insights**: Extracts action items, decisions, risks, and key facts using GPT-4  
-🔍 **Semantic Search**: Advanced vector search with OpenAI embeddings  
-📊 **Real-time Monitoring**: Processing queue and status tracking  
-⚡ **Railway Deployment**: Optimized for Railway hosting with auto-scaling  
+## 🎯 **What This System Does**
 
-## Architecture
+- **📄 Document Vectorization**: Converts meeting transcripts and documents into searchable embeddings
+- **🧠 Cross-Project Intelligence**: Links client projects with internal initiatives (hiring, process improvements, etc.)  
+- **💡 Automated Insights**: Extracts action items, decisions, risks, and strategic patterns
+- **🤖 Strategic PM Chat**: AI-powered project management assistant with institutional memory
+- **📊 Real-time Processing**: Automatic processing of new documents and insight generation
 
-- **FastAPI**: High-performance async API framework
-- **Supabase**: PostgreSQL database with vector extensions  
-- **OpenAI**: Embeddings (text-embedding-3-large) and GPT-4 for insights
-- **Railway**: Cloud deployment and hosting
-- **pgvector**: Vector similarity search
+## 🏗️ **Architecture Overview**
 
-## API Endpoints
-
-### Core Processing
-- `POST /api/process-document` - Complete document processing (create + vectorize + insights)
-- `POST /api/vectorize` - Vectorize existing document
-- `POST /api/extract-insights` - Extract AI insights from document
-
-### Document Management  
-- `POST /api/documents` - Create new document
-- `GET /api/documents/pending` - Get documents awaiting processing
-- `GET /api/documents/recent` - Get recently created documents
-
-### Search
-- `POST /api/search` - Semantic or keyword search across documents
-
-### Health & Monitoring
-- `GET /health` - API health check and status
-- `GET /debug/env` - Environment variables (dev only)
-
-## Automatic Trigger Flow
-
-1. **Document Inserted** → Supabase trigger fires
-2. **Queue Created** → Document added to `processing_queue` 
-3. **Railway Processing** → API processes vectorization and insights
-4. **Results Stored** → Chunks and insights saved to database
-5. **Status Updated** → Processing status tracked in real-time
-
-## Setup Instructions
-
-### 1. Database Setup (Supabase)
-
-Execute the SQL commands in `database_trigger.sql` in your Supabase SQL editor:
-
-```sql
--- This creates all required tables, functions, and triggers
--- for automatic document processing
+```
+Documents/Meetings → Vectorization → Cross-Project Analysis → Insights → AI Chat
+       ↓                  ↓                    ↓             ↓         ↓
+   Raw Content      Embeddings         Project & Initiative  Action   Strategic
+   (Fireflies)      (OpenAI)          Connections           Items     Responses
 ```
 
-### 2. Environment Variables
+## 📁 **Repository Structure**
 
-Set these in Railway deployment:
+```
+alleato-rag-vectorize/
+├── 🤖 services/              # Core microservices
+│   ├── vectorize/            # Document vectorization service  
+│   └── insights/             # AI insights generation service
+├── 🔧 scripts/               # Utility and maintenance scripts
+├── 🚀 deployment/            # Deployment configs (Railway, Vercel)
+├── 🧪 tests/                 # Test files and validation scripts
+├── 📚 docs/                  # Documentation and guides
+├── 🏛️ supabase/              # Edge functions and SQL schemas
+│   ├── functions/            # Supabase Edge Functions
+│   └── *.sql                # Database schemas and triggers
+├── 🛠️ shared/                # Shared utilities and configurations
+├── ⚙️ .github/workflows/     # GitHub Actions for automation
+└── 📦 archive/               # Deprecated files (organized)
+```
 
+## 🚀 **Quick Start**
+
+### **Prerequisites**
+- Python 3.11+
+- Supabase account
+- OpenAI API key
+- Railway account (for deployment)
+
+### **1. Clone and Setup**
 ```bash
-DATABASE_URL=postgresql://user:pass@host:port/dbname
-OPENAI_API_KEY=sk-your-openai-key
-PORT=8001
+git clone https://github.com/MeganHarrison/alleato-rag-vectorize.git
+cd alleato-rag-vectorize
+pip install -r requirements.txt
 ```
 
-### 3. Deploy to Railway
-
-The repository is configured for automatic Railway deployment:
-
-- `railway.json` contains deployment configuration
-- Pushes to GitHub trigger automatic redeployment
-- API will be available at `https://rag-vectorization-api-production.up.railway.app`
-
-### 4. Test the Integration
-
-```python
-# Test document processing
-python document_processor.py test
-```
-
-## Usage Examples
-
-### 1. Process Document via API
-
+### **2. Environment Variables**
 ```bash
-curl -X POST "https://rag-vectorization-api-production.up.railway.app/api/process-document" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "id": "doc-123",
-    "title": "Project Meeting Notes", 
-    "content": "Meeting discussed budget approval and timeline...",
-    "project_id": 1,
-    "document_type": "meeting"
-  }'
+cp .env.example .env
+# Edit .env with your credentials:
+# DATABASE_URL=your_supabase_connection_string
+# OPENAI_API_KEY=your_openai_key
 ```
 
-### 2. Automatic Processing via Supabase
-
+### **3. Database Setup**
+Run the SQL files in your Supabase SQL Editor:
 ```sql
--- Simply insert a document - processing happens automatically!
-INSERT INTO documents (title, content, project_id) 
-VALUES ('Meeting Notes', 'Content with action items...', 1);
+-- 1. Core schema
+-- (Run the SQL files in supabase/ directory)
+
+-- 2. Create initiatives table for internal operations
+-- (Run supabase/initiatives-schema.sql)
 ```
 
-### 3. Search Documents
+### **4. Deploy Services**
 
+**Option A: Railway (Recommended)**
+- Deploy `services/vectorize/` and `services/insights/` as separate Railway services
+- Set environment variables in Railway dashboard
+
+**Option B: Supabase Edge Functions**
 ```bash
-curl -X POST "https://rag-vectorization-api-production.up.railway.app/api/search" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "budget approval timeline",
-    "search_type": "semantic",
-    "limit": 10
-  }'
+supabase link --project-ref your-project-id
+supabase functions deploy generate-insights --no-verify-jwt
 ```
 
-## Database Schema
+## 💡 **Key Features**
 
-### Key Tables
+### **📊 Cross-Project Intelligence**
+- **Client Projects**: Revenue-generating construction projects
+- **Internal Initiatives**: Hiring, process improvements, compliance, training
+- **Strategic Connections**: Links project delays to internal capacity issues
 
-- **`documents`** - Source documents with processing status
-- **`chunks`** - Vectorized content chunks for semantic search  
-- **`ai_insights`** - AI-extracted insights (action items, decisions, risks)
-- **`processing_queue`** - Background job queue for document processing
+### **🤖 Enhanced PM Assistant (ALLY)**
+Your strategic PM partner with the personality of a veteran who:
+- Connects dots across projects AND initiatives  
+- Surfaces root causes spanning both domains
+- Provides direct, actionable insights with institutional memory
+- Speaks with quiet confidence: *"The Johnston delays? That's our hiring crisis hitting client work again..."*
 
-### Triggers
+### **⚡ Automated Processing**
+- **GitHub Actions**: Scheduled insight generation every 2 hours
+- **Database Triggers**: Real-time processing of new documents
+- **Edge Functions**: Serverless insight extraction
 
-- **`trigger_railway_processing`** - Automatically queues documents for processing
-- **Functions** - Queue management, status tracking, semantic search
+## 🛠️ **Core Scripts**
 
-## Monitoring & Debugging
+### **Maintenance & Monitoring**
+- `scripts/quick_status_check.py` - Check insight generation status
+- `scripts/manual_insights_processing.py` - Force process recent documents  
+- `scripts/enhanced_cross_project_intelligence.py` - Core intelligence engine
 
-### Check Processing Status
+### **Deployment & Testing**
+- `deployment/force_railway_update.py` - Fix Railway sync issues
+- `tests/coordinated_test.py` - End-to-end system validation
+
+## 📈 **Usage Examples**
+
+### **Strategic Queries for ALLY**
+- *"What should I focus on today?"*
+- *"How are our projects doing?"* 
+- *"Show me recent updates"*
+- *"What needs my attention?"*
+
+### **Sample ALLY Responses**
+```
+Query: "Why are multiple projects behind?"
+
+ALLY: "Look, I see the pattern - Johnston, Thompson, and Riverside all hit 
+the same resource wall. It's not permits, it's people. Our senior dev hiring 
+initiative has been 'almost done' for three months while projects burn budget 
+on delays. The construction issues are symptoms - the staffing crisis is the 
+disease."
+```
+
+## 🔧 **Troubleshooting**
+
+### **No Insights Generated**
+1. Check if insight services are running on Railway
+2. Verify OpenAI API key and billing  
+3. Run: `python3 scripts/quick_status_check.py`
+
+### **Vectorization Issues**
+1. Check database connection string
+2. Verify document content quality
+3. Run: `python3 scripts/check_database_status.py`
+
+### **Railway Deployment Problems**
+1. Check GitHub webhook settings
+2. Run: `python3 deployment/force_railway_update.py`
+
+## 📊 **Monitoring**
+
+### **Check System Health**
 ```sql
-SELECT * FROM processing_status_view ORDER BY document_created DESC LIMIT 10;
+-- Recent insights generated
+SELECT COUNT(*) FROM project_insights WHERE created_at > NOW() - INTERVAL '24 hours';
+SELECT COUNT(*) FROM initiative_insights WHERE created_at > NOW() - INTERVAL '24 hours';
+
+-- Documents without insights  
+SELECT COUNT(*) FROM documents d
+LEFT JOIN project_insights pi ON pi.meeting_id = d.id::text
+WHERE d.processing_status = 'completed' AND pi.id IS NULL;
 ```
 
-### View Queue Stats
-```sql
-SELECT * FROM get_queue_stats();
-```
+## 🤝 **Contributing**
 
-### Health Check
-```bash
-curl https://rag-vectorization-api-production.up.railway.app/health
-```
+1. Keep the organized structure - don't dump files in root
+2. Add new utilities to appropriate directories
+3. Update this README when adding features
+4. Test your changes with the validation scripts
 
-## AI Insights Generated
+## 📞 **Support**
 
-The system automatically extracts:
+- Check `docs/` for detailed setup guides
+- Run diagnostic scripts in `scripts/` for troubleshooting  
+- Review `tests/` for validation procedures
 
-- **Action Items** - Tasks that need completion with assigned owners and due dates
-- **Decisions** - Important decisions made or needed  
-- **Risks** - Potential issues, blockers, or concerns
-- **Facts** - Key factual information relevant to projects
-- **Milestones** - Important project markers and achievements
+---
 
-Each insight includes:
-- Confidence score (0.0-1.0)
-- Severity level (low/medium/high/critical)  
-- Assigned person (if mentioned)
-- Due date (if specified)
-- Detailed description with context
-
-## Performance
-
-- **Vectorization**: ~30 seconds per document
-- **Insights Generation**: ~10 seconds per document  
-- **Search Response**: <3 seconds average
-- **Batch Processing**: 50 documents per embedding batch
-
-## Railway Deployment
-
-The system is optimized for Railway with:
-
-- Automatic scaling based on load
-- Health checks and monitoring
-- Environment variable management  
-- PostgreSQL database integration
-- Continuous deployment from GitHub
-
-## Support
-
-For issues or questions:
-1. Check the health endpoint: `/health`
-2. Review processing queue: `SELECT * FROM processing_queue;`
-3. Check Railway logs for detailed error information
-4. Verify environment variables are configured correctly
-
-## Version
-
-**v2.0.0** - Enhanced with automatic triggers and AI insights generation
+**Built for Alleato Construction - Your strategic ally connecting every project, initiative, and insight** 🏗️✨
