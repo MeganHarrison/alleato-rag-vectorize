@@ -1,0 +1,152 @@
+name: Generate Project Insights
+on:
+  schedule:
+    # Run every 2 hours during business hours (9 AM - 7 PM UTC)
+    - cron: '0 9,11,13,15,17,19 * * *'
+  workflow_dispatch: # Allow manual trigger
+    inputs:
+      force_all:
+        description: 'Process all documents (not just recent)'
+        required: false
+        default: 'false'
+        type: boolean
+
+jobs:
+  generate-insights:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        pip install asyncpg openai python-dotenv
+    
+    - name: Generate insights for recent documents
+      env:
+        DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      run: |
+        python3 -c "
+        import asyncio
+        import os
+        import asyncpg
+        from datetime import datetime
+        import json
+        
+        async def generate_insights():
+            print('🚀 GITHUB ACTION: Generating Project Insights')
+            print('============================================')
+            
+            DATABASE_URL = os.getenv('DATABASE_URL')
+            OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
+            
+            if not DATABASE_URL or not OPENAI_API_KEY:
+                print('❌ Missing required environment variables')
+                return
+            
+            try:
+                conn = await asyncpg.connect(DATABASE_URL)
+                
+                # Find documents needing insights
+                query = '''
+                    SELECT d.id, d.title, d.content, d.created_at
+                    FROM documents d
+                    LEFT JOIN project_insights pi ON pi.meeting_id = d.id::text
+                    LEFT JOIN initiative_insights ii ON ii.document_id = d.id
+                    WHERE d.processing_status = 'completed'
+                    AND d.content IS NOT NULL
+                    AND LENGTH(d.content) > 100
+                    AND pi.id IS NULL
+                    AND ii.id IS NULL
+                    AND d.created_at > NOW() - INTERVAL '24 hours'
+                    ORDER BY d.created_at DESC
+                    LIMIT 10
+                '''
+                
+                docs = await conn.fetch(query)
+                print(f'📄 Found {len(docs)} documents needing insights')
+                
+                if len(docs) == 0:
+                    print('✅ No documents need processing')
+                    return
+                
+                # Get projects and initiatives for matching
+                projects = await conn.fetch('SELECT * FROM projects')
+                initiatives = await conn.fetch('SELECT * FROM initiatives')
+                
+                print(f'🏗️ Loaded {len(projects)} projects, {len(initiatives)} initiatives')
+                
+                # Simple AI processing for each document
+                import openai
+                openai.api_key = OPENAI_API_KEY
+                
+                total_insights = 0
+                
+                for doc in docs:
+                    try:
+                        print(f'🔄 Processing: {doc[\"title\"]}')
+                        
+                        # Extract insights with AI
+                        prompt = f'''
+                        Analyze this meeting/document and extract key actionable insights.
+                        
+                        Title: {doc[\"title\"]}
+                        Content: {doc[\"content\"][:3000]}
+                        
+                        Extract insights as JSON array:
+                        [{{\"text\": \"insight text\", \"category\": \"action_item\", \"confidence\": 0.8}}]
+                        
+                        Focus on:
+                        - Action items and assignments
+                        - Important decisions
+                        - Risks and issues
+                        - Project updates
+                        '''
+                        
+                        response = await openai.ChatCompletion.acreate(
+                            model=\"gpt-4\",
+                            messages=[{\"role\": \"user\", \"content\": prompt}],
+                            temperature=0.3
+                        )
+                        
+                        insights_text = response.choices[0].message.content
+                        insights = json.loads(insights_text)
+                        
+                        # Match to projects and initiatives
+                        doc_text_lower = (doc[\"title\"] + \" \" + doc[\"content\"]).lower()
+                        
+                        for insight in insights:
+                            insight_text = insight[\"text\"].lower()
+                            
+                            # Simple project matching
+                            for project in projects:
+                                if project[\"name\"] and project[\"name\"].lower() in insight_text:
+                                    await conn.execute('''
+                                        INSERT INTO project_insights (project_id, text, category, meeting_id)
+                                        VALUES ($1, $2, $3, $4)
+                                    ''', project[\"id\"], insight[\"text\"], insight[\"category\"], str(doc[\"id\"]))
+                                    total_insights += 1
+                                    break
+                        
+                        print(f'✅ Processed {len(insights)} insights')
+                        
+                    except Exception as e:
+                        print(f'❌ Error processing {doc[\"title\"]}: {e}')
+                        continue
+                
+                await conn.close()
+                print(f'🎉 COMPLETE: Generated {total_insights} total insights')
+                
+            except Exception as e:
+                print(f'❌ Fatal error: {e}')
+                raise
+        
+        asyncio.run(generate_insights())
+        "
